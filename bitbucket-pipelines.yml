@@ -1,0 +1,47 @@
+image: node:18
+
+pipelines:
+  default:
+    - step:
+        name: Build and Test
+        caches:
+          - node
+        script:
+          - npm install
+          - npm run build
+        artifacts:
+          - dist/**
+  
+  branches:
+    main:
+      - step:
+          name: Build
+          caches:
+            - node
+          script:
+            - npm install
+            - npm run build
+          artifacts:
+            - dist/**
+      
+      - step:
+          name: Deploy to Netlify
+          deployment: production
+          script:
+            - pipe: netlify/netlify-deploy:1.0.0
+              variables:
+                NETLIFY_AUTH_TOKEN: $NETLIFY_AUTH_TOKEN
+                NETLIFY_SITE_ID: $NETLIFY_SITE_ID
+                PRODUCTION: 'true'
+                BUILD_DIR: 'dist'
+    
+    develop:
+      - step:
+          name: Build and Deploy to Staging
+          caches:
+            - node
+          script:
+            - npm install
+            - npm run build
+          artifacts:
+            - dist/**
